@@ -23,9 +23,15 @@ if [ -z "$(venv_python)" ]; then
     exit 1
   fi
   echo "First run: installing jobbot in .venv (a few minutes)..."
-  "$PY" -m venv .venv
-  "$(venv_python)" -m pip install --quiet --upgrade pip
-  "$(venv_python)" -m pip install --quiet -e .
+  # pip's messages go to a log, shown only if something fails
+  if ! { "$PY" -m venv .venv && "$(venv_python)" -m pip install --upgrade pip && "$(venv_python)" -m pip install -e .; } \
+      > install.log 2>&1; then
+    cat install.log
+    rm -rf .venv install.log
+    echo "The installation failed (the messages above say why). Fix that and run ./search.sh again."
+    exit 1
+  fi
+  mv install.log .venv/
 fi
 
 "$(venv_python)" -m jobbot search "$@"

@@ -14,8 +14,13 @@ if not defined PY goto nopython
 
 echo First run: installing jobbot in .venv (a few minutes)...
 %PY% -m venv .venv || goto failed
-".venv\Scripts\python.exe" -m pip install --quiet --upgrade pip
-".venv\Scripts\python.exe" -m pip install --quiet -e . || goto failed
+rem pip's messages go to a log, shown only if something fails
+".venv\Scripts\python.exe" -m pip install --upgrade pip > ".venv\install.log" 2>&1
+".venv\Scripts\python.exe" -m pip install -e . >> ".venv\install.log" 2>&1
+if errorlevel 1 (
+  type ".venv\install.log"
+  goto failed
+)
 
 :run
 ".venv\Scripts\python.exe" -m jobbot search %*
@@ -28,7 +33,8 @@ echo (On Windows, tick "Add python.exe to PATH" in the installer.)
 goto end
 
 :failed
-echo The installation failed. Delete the .venv folder and run search.bat again.
+if exist ".venv" rmdir /s /q ".venv"
+echo The installation failed (the messages above say why). Fix that and run search.bat again.
 
 :end
 echo.
