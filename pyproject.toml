@@ -33,10 +33,10 @@ jobbot = "jobbot.__main__:main"
 Repository = "https://github.com/alanferrari95/jobbot"
 
 [tool.setuptools]
-packages = ["jobbot"]
+packages = ["jobbot", "jobbot.static"]
 
 [tool.setuptools.package-data]
-jobbot = ["static/*.html"]
+"jobbot.static" = ["*.html"]
 
 [tool.ruff]
 line-length = 140
