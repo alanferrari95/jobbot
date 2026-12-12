@@ -1,6 +1,7 @@
 """jobbot: remote ML job search, agent-tailored CVs checked by a grounding gate, and form prefill. You click Submit.
 
 Usage (from the repo root; `jobbot ...` works the same after `pip install -e .`):
+  python -m jobbot search [--folder DIR]     quick search: your CV + my-search/preferences.yaml -> results.html
   python -m jobbot demo                      offline demo: fictional profile + recorded postings, no accounts
   python -m jobbot [--demo] web [--port N]   dashboard at http://127.0.0.1:8765
   python -m jobbot daily                     discover + screen + pack best jobs + fetch AI news + queue posts
@@ -48,6 +49,15 @@ from .people import people_md
 def _print_rows(rows) -> None:
     for r in rows:
         print(f"{r['score']:>5.1f}  {r['status']:<9} {r['id']}\n       {r['company']} · {r['title']} · {r['location'][:60]}")
+
+
+def cmd_search(args) -> None:
+    from .search import SearchError, run
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    try:
+        run(Path(args.folder), read=args.read, use_index=not args.no_index, use_boards=not args.no_boards)
+    except SearchError as e:
+        sys.exit(f"jobbot search: {e}")
 
 
 def cmd_demo(args) -> None:
@@ -240,6 +250,12 @@ def main() -> None:
     p.add_argument("--demo", action="store_true", help="fictional profile + recorded postings, data in .demo/")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("demo").set_defaults(f=cmd_demo)
+    s = sub.add_parser("search", help="quick search: the CV and preferences.yaml in a folder -> results.html")
+    s.add_argument("--folder", default=str(REPO / "my-search"), help="folder with your CV (default: my-search/)")
+    s.add_argument("--read", type=int, default=150, help="how many postings to read in full (default 150)")
+    s.add_argument("--no-index", action="store_true", help="skip the open job index")
+    s.add_argument("--no-boards", action="store_true", help="skip the remote job boards")
+    s.set_defaults(f=cmd_search)
     s = sub.add_parser("discover"); s.add_argument("--no-hn", action="store_true"); s.set_defaults(f=cmd_discover)
     sub.add_parser("daily").set_defaults(f=cmd_daily)
     sub.add_parser("discover-boards").set_defaults(f=cmd_discover_boards)
