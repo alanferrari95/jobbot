@@ -1,0 +1,28 @@
+# jobbot quick search. Put your CV (PDF, DOCX or TXT) in this folder, answer what you want below, save,
+# and run search.bat (Windows) or ./search.sh (macOS / Linux). Every answer is optional: leave it empty and
+# jobbot works it out from your CV or skips that filter. Lists go on one line, separated by commas.
+
+# 1. Where do you live? City and country. Empty: taken from your CV.
+#    Example: Madrid, Spain
+location:
+
+# 2. How do you want to work? remote, hybrid, onsite (one or more). Empty: remote.
+#    Hybrid and onsite search near the city above.
+work_mode:
+
+# 3. Remote jobs: from which regions can you be hired? worldwide, latam, europe, north-america, emea,
+#    apac, asia, africa, oceania, or countries. Empty: worldwide plus your own country and region.
+#    Example: europe, United States
+regions:
+
+# 4. Which roles? Empty: the job titles in your CV.
+#    Example: Frontend Developer, React Developer
+roles:
+
+# 5. Languages you can work in. English is always included. Empty: the ones in your CV.
+#    Example: Spanish, Portuguese
+languages:
+
+# 6. Lowest yearly salary you accept, in USD. Only drops jobs that state a lower one. Empty: no filter.
+#    Example: 60000
+min_salary_usd_year:

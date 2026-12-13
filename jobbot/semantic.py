@@ -143,7 +143,14 @@ def title_fit(titles: list[str], roles: list[str]) -> np.ndarray:
 def cv_fit(descriptions: list[str], base: dict) -> list[dict]:
     """Per posting: {'fit': mean of the top chunk matches, 'coverage': share of well-covered chunks,
     'best': [(job chunk, cv chunk, sim)] for the strongest matches}."""
-    cv_texts = tuple(cv_chunks(base))
+    return cv_fit_texts(descriptions, cv_chunks(base))
+
+
+def cv_fit_texts(descriptions: list[str], cv_pieces: list[str]) -> list[dict]:
+    """cv_fit against any list of CV pieces (the quick search passes chunks of a plain-text CV)."""
+    cv_texts = tuple(cv_pieces)
+    if not cv_texts:
+        return [{"fit": 0.0, "coverage": 0.0, "best": []} for _ in descriptions]
     cv = _cv_matrix(hashlib.sha1("\n".join(cv_texts).encode()).hexdigest(), cv_texts)
     per_job = [chunks(d) for d in descriptions]
     flat = [c for cs in per_job for c in cs]

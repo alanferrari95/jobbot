@@ -18,6 +18,12 @@
 !/LICENSE
 !/TAILORING.md
 !/POSTING.md
+!/search.bat
+!/search.sh
+# The quick-search folder: only the empty form is public. Your CV and results stay out.
+!/my-search/
+/my-search/*
+!/my-search/preferences.yaml
 
 # Never, even inside the folders above
 __pycache__/

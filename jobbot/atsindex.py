@@ -1,10 +1,10 @@
 """Jobs from the open ATS index published by Feashliaa/job-board-aggregator (MIT).
 
-The index (github.com/Feashliaa/job-board-data, refreshed daily) lists ~1.4M open postings from ~29k companies
-on Greenhouse, Lever, Ashby, Workday, BambooHR... with title, location and URL but no description.
-We download it (~75 MB gzipped, a few seconds), keep ML/AI titles whose location can fit the candidate
-(targets.yaml location_ok, worldwide or a bare "Remote"), and fetch the full posting from the ATS API
-only for those candidates. Workday/BambooHR/iCIMS/Paylocity are skipped (no public detail API).
+The index (github.com/Feashliaa/job-board-data, refreshed daily) lists ~1M open postings from tens of thousands of
+companies on Greenhouse, Lever, Ashby, Workday, BambooHR... with title, location and URL but no description.
+We download it (~55 MB gzipped, a few seconds; kept in <home>/.cache until the next refresh), keep ML/AI titles whose
+location can fit the candidate (targets.yaml location_ok, worldwide or a bare "Remote"), and fetch the full posting
+from the ATS API only for those candidates. Workday/BambooHR/iCIMS/Paylocity are skipped (no public detail API).
 """
 
 from __future__ import annotations
@@ -13,10 +13,12 @@ import concurrent.futures as cf
 import gzip
 import json
 import re
+import shutil
+from pathlib import Path
 
 import requests
 
-from .config import companies, targets
+from .config import companies, home, targets
 from .sources import HEADERS, TIMEOUT, Job, html_to_text
 
 DATA = "https://raw.githubusercontent.com/Feashliaa/job-board-data/HEAD/data/"
@@ -28,20 +30,43 @@ LV = re.compile(r"jobs\.lever\.co/([\w.-]+)/([0-9a-f-]{36})", re.I)
 AB = re.compile(r"jobs\.ashbyhq\.com/([^/]+)/([0-9a-f-]{36})", re.I)
 
 
-def load_index() -> list[dict]:
+def iter_chunks():
+    """The index's chunks (lists of records), kept in <home>/.cache/job-index/ until the index is updated."""
     manifest = requests.get(DATA + "chunks/jobs_manifest.json", headers=HEADERS, timeout=60).json()
     names = manifest["chunks"] if isinstance(manifest, dict) else manifest
+    stamp = re.sub(r"[^0-9A-Za-z]+", "-", str(manifest.get("last_updated") or "")).strip("-") if isinstance(
+        manifest, dict) else ""
+    folder = None
+    if stamp:  # without a date there is no telling when a copy is stale: no cache
+        root = home() / ".cache" / "job-index"
+        folder = root / stamp
+        folder.mkdir(parents=True, exist_ok=True)
+        for old in root.iterdir():
+            if old != folder and old.is_dir():
+                shutil.rmtree(old, ignore_errors=True)
 
     def chunk(name: str) -> list[dict]:
+        kept = folder / Path(name).name if folder else None
+        if kept and kept.exists():
+            try:
+                return json.loads(gzip.decompress(kept.read_bytes()))
+            except (OSError, EOFError, ValueError):
+                kept.unlink(missing_ok=True)
         r = requests.get(DATA + "chunks/" + name, headers=HEADERS, timeout=180)
         r.raise_for_status()
-        return json.loads(gzip.decompress(r.content))
+        part = json.loads(gzip.decompress(r.content))
+        if kept:
+            tmp = kept.with_name(kept.name + ".part")
+            tmp.write_bytes(r.content)
+            tmp.replace(kept)
+        return part
 
-    out: list[dict] = []
     with cf.ThreadPoolExecutor(8) as ex:
-        for part in ex.map(chunk, names):
-            out.extend(part)
-    return out
+        yield from ex.map(chunk, names)
+
+
+def load_index() -> list[dict]:
+    return [rec for part in iter_chunks() for rec in part]
 
 
 def candidates(index: list[dict], tg: dict) -> list[dict]:

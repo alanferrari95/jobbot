@@ -11,6 +11,43 @@ Why: tailoring a CV per job is where LLMs help most and where they hurt most. Th
 emphasize and bad at not inventing a number. So the model only *selects and phrases*; a deterministic checker
 outside the model decides whether the result is true; and a human makes the final, irreversible click.
 
+## Find jobs for your CV in four steps
+
+No account, no API key and no profile to write. You need Python 3.12+ and git.
+
+1. **Clone** the repository:
+   ```bash
+   git clone https://github.com/alanferrari95/jobbot && cd jobbot
+   ```
+2. **Put your CV** in `my-search/`: PDF, DOCX or TXT. A PDF has to contain text, not a scanned image.
+3. **Answer the form** in `my-search/preferences.yaml`, if you want: six optional questions (where you live; remote,
+   hybrid or onsite; the regions you can be hired from; roles; languages; minimum salary). It takes a minute.
+   Anything you leave empty is taken from your CV or not filtered.
+4. **Run** `search.bat` (Windows: double-click it) or `./search.sh` (macOS, Linux).
+
+The first run installs jobbot into `.venv` and downloads the embedding model (~240 MB), so it takes a few minutes.
+Each search then takes one or two minutes; the job index (~55 MB) is downloaded once a day. The results open as
+`my-search/results.html` (and `results.csv`): jobs ranked by how well each posting matches your CV, each with its
+link, location, work mode and the reason for its rank, and a NEW tag on the ones you hadn't seen. Your CV and the
+results stay in `my-search/`, which git ignores.
+
+What the run does:
+
+- **Your CV sets the search.** jobbot reads the job titles you have held, where you live, the languages you list
+  and your years of experience. Your answers in the form win over its guesses, and the top of `results.html` shows
+  what it used.
+- **It searches about a million open postings.** An open daily index of company job boards (Greenhouse, Lever,
+  Ashby, Workday and more, any role and country) gets a cheap word filter on every title, local embeddings on the
+  few thousand that pass, and the full posting for the best 150. For remote work it also searches Remotive,
+  Himalayas, Jobicy, Workable, RemoteOK and We Work Remotely, plus Get on Board in Latin America.
+- **It drops what you can't take**: a location or region that doesn't fit, a language you don't list, "must be
+  authorized to work in X", a level far from yours, a salary below your floor.
+- **It ranks the rest on your machine**: how much of each posting your CV covers and how close its title is to
+  your roles. Postings it can only see by title (Workday, iCIMS...) are listed apart, unread.
+
+The rest of this README is the full pipeline I run for my own search: tailoring, the grounding gate and the form
+prefill. It needs a structured profile.
+
 ## How it works
 
 ```mermaid
@@ -90,9 +127,9 @@ wording, which is what the reviewer pass and my own read are for.
 - **Local first, bring your own model.** Embeddings run on your machine, data stays in a local SQLite file, the
   dashboard binds to 127.0.0.1. Nothing needs an API key; an LLM drafter is opt-in, with your key or your GPU.
 
-## Run it
+## Run the full pipeline
 
-Requires Python 3.12+.
+Requires Python 3.12+. (For a plain search with your CV, the four steps above are enough.)
 
 ```bash
 git clone https://github.com/alanferrari95/jobbot && cd jobbot
@@ -156,13 +193,15 @@ examples/profile/       a fictional candidate: the profile format, the 112 compa
 examples/demo/          recorded postings (each ATS's real API shape) and recorded agent outputs for the demo
 tests/                  pytest, offline; fixtures are trimmed real ATS responses
 docs/                   scheduling, what is left out of this repo, screenshots
+my-search/              the quick search: your CV and preferences.yaml go here, results.html comes out
+search.bat, search.sh   install on first run, then `jobbot search`
 POSTING.md              rules for the LinkedIn post drafts the agent writes (you publish them yourself)
 ```
 
 ## Limitations
 
-- The search rules are tuned for one profile: a senior ML/AI engineer working remotely from Latin America and paid
-  in USD. Region, languages, stacks and salary floor are configurable in `targets.yaml`, but some regexes (for
+- The full pipeline's search rules are tuned for one profile (the quick search is not): a senior ML/AI engineer
+  working remotely from Latin America and paid in USD. Region, languages, stacks and salary floor are configurable in `targets.yaml`, but some regexes (for
   example the eligibility and "US-only" patterns) still assume that situation.
 - The gate checks numbers and technology names, not meaning: "led the team" over a bullet that says "worked in a
   team" passes. That is the reviewer pass's job, and mine.
@@ -171,6 +210,10 @@ POSTING.md              rules for the LinkedIn post drafts the agent writes (you
   automated browser, so apply to Lever postings by hand. Workday and other ATSs without public APIs are skipped.
 - The local drafter only selects and orders; the wording (title, summary, answers) needs the agent or an LLM backend.
   The LLM backends are tested against a mocked model, not benchmarked.
+- The quick search guesses from plain text. Role titles come from your CV's headings, so a CV without clear job
+  titles needs `roles:` in the form; the location and eligibility checks read free-text locations and catch the
+  common phrasings, not all of them. The job index is a day or so behind, so some postings it lists are already
+  closed (they are skipped), and Workday, iCIMS and other systems without a public API are listed by title only.
 - Windows is the main platform (Word for PDFs, Task Scheduler); LibreOffice and cron work, and CI runs on Linux.
 
 ## License

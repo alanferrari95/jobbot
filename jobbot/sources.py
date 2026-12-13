@@ -173,14 +173,14 @@ GOB_QUERIES = BOARD_QUERIES + ["inteligencia artificial", "científico de datos"
 GOB_CATEGORIES = ["machine-learning-ai", "data-science-analytics"]
 
 
-def _gob_pages():
+def _gob_pages(queries: list[str] | None = None, categories: list[str] | None = None):
     """Yield Get on Board job items from keyword searches and whole categories."""
-    for q in GOB_QUERIES:
+    for q in GOB_QUERIES if queries is None else queries:
         data = _safe_get("https://www.getonbrd.com/api/v0/search/jobs", query=q, per_page=100,
                     expand='["company"]') or {}
         yield from data.get("data", [])
         time.sleep(0.4)
-    for cat in GOB_CATEGORIES:
+    for cat in GOB_CATEGORIES if categories is None else categories:
         for page in range(1, 6):
             data = _safe_get(f"https://www.getonbrd.com/api/v0/categories/{cat}/jobs", per_page=100, page=page,
                         expand='["company"]') or {}
@@ -190,10 +190,10 @@ def _gob_pages():
             time.sleep(0.4)
 
 
-def getonboard() -> list[Job]:
+def getonboard(queries: list[str] | None = None, categories: list[str] | None = None) -> list[Job]:
     """Get on Board (LATAM). Keeps fully remote jobs, and remote-local ones with the countries they are open to."""
     jobs, seen = [], set()
-    for x in _gob_pages():
+    for x in _gob_pages(queries, categories):
         if x["id"] in seen:
             continue
         seen.add(x["id"])
@@ -221,10 +221,10 @@ def getonboard() -> list[Job]:
     return jobs
 
 
-def remotive() -> list[Job]:
+def remotive(queries: list[str] | None = None) -> list[Job]:
     """Remotive remote jobs. Per its API terms, postings link back to Remotive."""
     jobs, seen = [], set()
-    for q in BOARD_QUERIES:
+    for q in BOARD_QUERIES if queries is None else queries:
         data = _safe_get("https://remotive.com/api/remote-jobs", search=q, limit=100) or {}
         for j in data.get("jobs", []):
             if j["id"] in seen:
@@ -261,11 +261,12 @@ def _himalayas_job(j: dict) -> Job:
     )
 
 
-def himalayas(max_pages: int = 6) -> list[Job]:
-    """Himalayas search API, restricted to jobs open to Argentina or worldwide (20 results per page)."""
+def himalayas(max_pages: int = 6, queries: list[str] | None = None, country: str | None = "Argentina") -> list[Job]:
+    """Himalayas search API, restricted to jobs open to `country` or worldwide (20 results per page)."""
     jobs, seen = [], set()
-    for q in BOARD_QUERIES:
-        for where in ({"country": "Argentina"}, {"worldwide": "true"}):
+    wheres = ([{"country": country}] if country else []) + [{"worldwide": "true"}]
+    for q in BOARD_QUERIES if queries is None else queries:
+        for where in wheres:
             for page in range(1, max_pages + 1):
                 data = _safe_get("https://himalayas.app/jobs/api/search", q=q, page=page, **where) or {}
                 batch = data.get("jobs", [])
@@ -297,11 +298,14 @@ def remoteok() -> list[Job]:
     return jobs
 
 
-def jobicy() -> list[Job]:
-    """Jobicy remote-jobs API: keyword tags, both for LATAM and for 'anywhere' geos."""
+JOBICY_TAGS = ["machine learning", "artificial intelligence", "llm", "data scientist", "mlops"]
+
+
+def jobicy(tags: list[str] | None = None, geos: list[str | None] | None = None) -> list[Job]:
+    """Jobicy remote-jobs API: keyword tags, by default for LATAM and for 'anywhere' geos."""
     jobs, seen = [], set()
-    for tag in ("machine learning", "artificial intelligence", "llm", "data scientist", "mlops"):
-        for geo in ("latam", "anywhere", None):
+    for tag in JOBICY_TAGS if tags is None else tags:
+        for geo in ("latam", "anywhere", None) if geos is None else geos:
             params = {"count": 100, "tag": tag} | ({"geo": geo} if geo else {})
             try:
                 data = _get("https://jobicy.com/api/v2/remote-jobs", **params) or {}
@@ -374,11 +378,15 @@ def torre_details(job: Job) -> None:
         job.description = "\n\n".join(parts) + "\n\n" + job.description
 
 
-def workable(max_pages: int = 8) -> list[Job]:
-    """jobs.workable.com search: remote jobs plus jobs located in Argentina."""
+WORKABLE_QUERIES = ["machine learning", "ai engineer", "data scientist", "llm", "mlops", "generative ai"]
+
+
+def workable(max_pages: int = 8, queries: list[str] | None = None, location: str | None = "Argentina") -> list[Job]:
+    """jobs.workable.com search: remote jobs plus jobs located in `location`."""
     jobs, seen = [], set()
-    for q in ("machine learning", "ai engineer", "data scientist", "llm", "mlops", "generative ai"):
-        for where in ({"workplace": "remote"}, {"location": "Argentina"}):
+    wheres = [{"workplace": "remote"}] + ([{"location": location}] if location else [])
+    for q in WORKABLE_QUERIES if queries is None else queries:
+        for where in wheres:
             token = None
             for _ in range(max_pages):
                 params = {"query": q, **where} | ({"pageToken": token} if token else {})
