@@ -34,7 +34,7 @@ For a queue, run `python -m jobbot tasks` and do this for each `tailor` task, on
 
 ## 2. Reviewer (a fresh pass, not the drafter's)
 
-Do the review as someone who did not write the draft. In Claude Code, start a subagent and give it only:
+Do the review as someone who did not write the draft. In Gemini, start a subagent and give it only:
 the path of `job.md`, the rendered `cv.pdf` text (`python -m jobbot verify <id>` prints the keyword report),
 `answers.yaml`, `cover_letter.md` and the profile files. Not your reasoning, not your notes. Ask it to act as the
 hiring manager of *this* posting and to return a list of problems, each with the file and the fix:

@@ -120,7 +120,7 @@ async function home() {
       </div>
       <p class="meta">${fixedCv
         ? '1) "Prepare all" moves every verified job that fits to ready. 2) Every application gets the same CV (targets.yaml <code>cv: fixed</code>) and your standard answers.'
-        : '1) "Prepare all" packs every verified job that fits and queues it for the agent. 2) Ask Claude Code to process the queue (it tailors the CVs and writes the answers; the grounding gate checks them).'}
+        : '1) "Prepare all" packs every verified job that fits and queues it for the agent. 2) Ask Gemini to process the queue (it tailors the CVs and writes the answers; the grounding gate checks them).'}
       3) "Open all ready applications" opens Chrome with one prefilled tab per application: review it, solve the CAPTCHA if there is one, click Submit yourself and close the tab. 4) Mark it "applied" in Applications.</p>
     </section>
     <section class="card">
@@ -134,7 +134,7 @@ async function home() {
       <div class="row"><button class="b" onclick="go('posts')">Go to Posts</button></div></section>` : ''}
     <section class="card">
       <h2>Queue for the agent (${tasks.length})</h2>
-      ${tasks.length ? `<p class="hint">Open Claude Code in this project and ask it to <b>process the queue</b>. ${fixedCv ? 'It drafts the posts' : 'It tailors the CVs and drafts the posts'}; you review them here.</p>
+      ${tasks.length ? `<p class="hint">Open Gemini in this project and ask it to <b>process the queue</b>. ${fixedCv ? 'It drafts the posts' : 'It tailors the CVs and drafts the posts'}; you review them here.</p>
         ${tasks.map(t => `<div class="meta">• ${esc(t.what)}</div>`).join('')}` : '<p class="meta">Nothing pending.</p>'}
     </section>
     ${s.needs_confirm.length ? `<section class="card"><h2>Answers to confirm</h2>
@@ -261,7 +261,7 @@ function postCard(p) {
   const when = p.scheduled_for ? p.scheduled_for.slice(0, 16) : '';
   return `<div class="card post" id="post-${p.id}">
     <div class="head"><b>#${p.id} ${esc(p.topic)}</b>
-      <span class="badge">${p.kind === 'frontier' ? '🤖 Claude Code series' : 'personal'}</span>
+      <span class="badge">${p.kind === 'frontier' ? '🤖 Gemini series' : 'personal'}</span>
       <span class="badge ${p.status}">${LABEL[p.status]}</span>
       ${p.published_at ? `<span class="meta">published ${fmt(p.published_at)}</span>` : ''}</div>
     <textarea id="t-${p.id}" oninput="$('#c-${p.id}').textContent=this.value.length">${esc(p.text)}</textarea>

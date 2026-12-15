@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS news (
 
 CREATE TABLE IF NOT EXISTS posts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    kind TEXT,                -- personal | frontier (frontier = disclosed as written by Claude Code)
+    kind TEXT,                -- personal | frontier (frontier = disclosed as written by Gemini)
     topic TEXT, text TEXT, sources TEXT, news_id TEXT,
     status TEXT DEFAULT 'draft',
     scheduled_for TEXT, published_at TEXT, created TEXT, updated TEXT, note TEXT DEFAULT ''

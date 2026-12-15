@@ -1,4 +1,4 @@
-# Tailored CV for this job (recorded agent output for the demo). Rules: .claude/skills/tailor-cv/SKILL.md
+# Tailored CV for this job (recorded agent output for the demo). Rules: .agents/skills/tailor-cv/SKILL.md
 job_id: greenhouse-northwind-ai-4001001
 title: "Senior Machine Learning Engineer · RAG and LLM evaluation in production · GCP"
 summary: >-

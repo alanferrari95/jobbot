@@ -30,7 +30,7 @@ from . import db, semantic
 from .config import answers, app_dir, base_cv, fixed_cv, targets
 from .grounding import check_spec, profile_text
 
-HEADER = "# Drafted by jobbot draft ({backend}). Rules: .claude/skills/tailor-cv/SKILL.md\n"
+HEADER = "# Drafted by jobbot draft ({backend}). Rules: .agents/skills/tailor-cv/SKILL.md\n"
 MAX_OLDER_BULLETS = 3
 MAX_TRIES = 3
 PRESETS = {

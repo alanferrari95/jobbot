@@ -1,6 +1,6 @@
 """The grounding gate: checks that what the agent wrote is true, complete and ATS-readable before applying.
 
-The agent (Claude Code, following .claude/skills/tailor-cv) writes three things per job: cv.yaml (a tailoring
+The agent (Gemini, following .agents/skills/tailor-cv) writes three things per job: cv.yaml (a tailoring
 spec over profile/base_cv.yaml), answers.yaml (form answers) and optionally cover_letter.md. This module checks
 them deterministically, outside the model:
 

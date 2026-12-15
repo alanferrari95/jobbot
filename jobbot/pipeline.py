@@ -113,7 +113,7 @@ def spec_template(base: dict, job_id: str) -> str:
         "project": [b["id"] for p in base["projects"] for b in p["bullets"]],
         "skills": base["skills"],
     }
-    header = ("# Tailored CV for this job. Rules: .claude/skills/tailor-cv/SKILL.md\n"
+    header = ("# Tailored CV for this job. Rules: .agents/skills/tailor-cv/SKILL.md\n"
               "# Reorder/drop bullet ids, rewrite title/summary, reorder skills. Never add facts.\n")
     return header + yaml.safe_dump(spec, allow_unicode=True, sort_keys=False, width=110)
 
@@ -243,7 +243,7 @@ def queue_posts() -> list[str]:
 
 
 def task_instructions(kind: str, ref: str) -> str:
-    """What to do for a queued task (read by Claude Code in a session)."""
+    """What to do for a queued task (read by Gemini in a session)."""
     con = db.connect()
     if kind == "tailor":
         return f"Tailor the CV for {ref} with the tailor-cv skill (applications/{ref}/)."

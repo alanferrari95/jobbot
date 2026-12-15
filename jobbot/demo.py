@@ -5,7 +5,7 @@
 
 The agent step is replayed from examples/demo/agent_output/<job id>/: one tailoring that is grounded (PASS)
 and one with three typical hallucinations (FAIL), so you can see what the gate blocks. In real use that
-folder is written by Claude Code following .claude/skills/tailor-cv/SKILL.md.
+folder is written by Gemini following .agents/skills/tailor-cv/SKILL.md.
 """
 
 from __future__ import annotations

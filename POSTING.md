@@ -14,7 +14,7 @@ published automatically, and jobbot never logs in to LinkedIn.
 - Structure: a first line that stands alone as a hook; what happened (2–3 lines); why it matters for people who put
   AI in production (cost, evaluation, reliability, MLOps); one takeaway or question. 120–220 words.
 - Always end with a disclosure, for example:
-  `🤖 This post was researched and drafted by Claude Code, an AI agent I set up to follow frontier AI for me. I review and approve every post.`
+  `🤖 This post was researched and drafted by Gemini, an AI agent I set up to follow frontier AI for me. I review and approve every post.`
 - Source link: in `sources` (the candidate puts it in the first comment). Add 3–5 hashtags at the end.
 
 ### `personal`: the candidate's voice

@@ -4,7 +4,7 @@ You review each tab and click Submit yourself. This script never clicks a submit
 touches CAPTCHAs. Demographic (EEO) questions are only answered with a "decline to answer" option.
 
 Answers come from, in order:
-1. applications/<id>/answers.yaml `labels:` exact question label -> answer (written by Claude Code from form.json)
+1. applications/<id>/answers.yaml `labels:` exact question label -> answer (written by Gemini from form.json)
 2. personal data (name, email, phone, links…) in profile/answers.yaml
 3. applications/<id>/answers.yaml `questions:` and profile/answers.yaml regex rules
 """

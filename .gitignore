@@ -4,10 +4,9 @@
 !/.gitignore
 !/.gitattributes
 !/.github/
-!/.claude/
-/.claude/*
-!/.claude/skills/
-!/.claude/launch.json
+!/.agents/
+/.agents/*
+!/.agents/skills/
 !/jobbot/
 !/tests/
 !/examples/

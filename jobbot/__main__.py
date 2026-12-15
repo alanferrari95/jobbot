@@ -107,7 +107,7 @@ def cmd_show(args) -> None:
 
 def cmd_pack(args) -> None:
     jid = pipeline.pack(args.id)
-    print(f"Packed {app_dir(jid)}\nNext: ask Claude Code to \"tailor the CV for {jid}\" (or to process the task queue).")
+    print(f"Packed {app_dir(jid)}\nNext: ask Gemini to \"tailor the CV for {jid}\" (or to process the task queue).")
 
 
 def cmd_draft(args) -> bool:

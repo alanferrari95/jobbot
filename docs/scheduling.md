@@ -3,7 +3,7 @@
 `jobbot daily` does one full unattended pass: refresh the company-board list once a week, discover and rank new
 postings, screen the best ones (company page + application form), pack the verified ones and queue their
 tailoring for the agent, collect recruiter leads and AI news, and queue post drafts. It never submits anything
-and never drafts with an LLM by itself: tailoring waits in the queue until you open Claude Code.
+and never drafts with an LLM by itself: tailoring waits in the queue until you open Gemini.
 
 Twice a day is enough (postings rarely disappear within hours). The scripts below write to `logs/daily.log`.
 

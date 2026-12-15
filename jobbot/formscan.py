@@ -1,6 +1,6 @@
 """Read-only scan of an application form: every question with its type, options and whether it is required.
 
-The result (applications/<id>/form.json) lets Claude Code write an exact answer for every label
+The result (applications/<id>/form.json) lets Gemini write an exact answer for every label
 before you open the form. Nothing is typed or submitted here.
 """
 

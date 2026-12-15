@@ -3,7 +3,7 @@
 [![CI](https://github.com/alanferrari95/jobbot/actions/workflows/ci.yml/badge.svg)](https://github.com/alanferrari95/jobbot/actions/workflows/ci.yml)
 
 A personal job-search agent I use every day. It pulls postings from company ATS boards and job boards, ranks them
-against my profile with local embeddings, lets a coding agent (Claude Code) tailor the CV and the form answers,
+against my profile with local embeddings, lets a coding agent (Gemini) tailor the CV and the form answers,
 **blocks anything the agent wrote that my profile doesn't back**, and prefills the application form.
 **I click Submit.**
 
@@ -55,7 +55,7 @@ flowchart LR
     A["discover<br/>ATS boards + job boards<br/>(public APIs, 2x/day)"] --> B["rank<br/>hard filters +<br/>local embeddings"]
     B --> S["screen<br/>company page +<br/>application form"]
     S --> C["pack<br/>applications/&lt;id&gt;/"]
-    C --> D["tailor<br/>Claude Code skill (drafter → reviewer)<br/>or jobbot draft: local / your LLM"]
+    C --> D["tailor<br/>Gemini skill (drafter → reviewer)<br/>or jobbot draft: local / your LLM"]
     D --> E{"verify<br/>grounding gate<br/>(deterministic)"}
     E -- FAIL --> D
     E -- PASS --> F["prefill<br/>Playwright, stops<br/>before Submit"]
@@ -68,7 +68,7 @@ flowchart LR
 | rank | Hard filters first (title, seniority, location/eligibility, languages, salary floor, required tech I never used), then a 0–10 score: CV fit = how much of the posting my real bullets cover, with a multilingual sentence-embedding model run locally (ONNX via fastembed, no API), embeddings cached in SQLite. | [match.py](jobbot/match.py), [semantic.py](jobbot/semantic.py) |
 | screen | For the best ones: find the posting on the company's own board, check it is open and where it really is, and read the form's required questions (citizenship, currency, work authorization). Jobs it can't confirm are checked again a week later, or OKed by hand in the dashboard. Measured against my real accept/reject decisions with `jobbot verify-test`. | [screening.py](jobbot/screening.py), [formgate.py](jobbot/formgate.py) |
 | pack | One folder per job with the posting and a tailoring spec that starts as the full base CV. | [pipeline.py](jobbot/pipeline.py) |
-| tailor | Claude Code follows a written playbook: a **drafter** reorders bullet ids and rewrites title, summary and answers; an independent **reviewer** pass reads it as the hiring manager. Without an agent session, `jobbot draft` does it with the backend you choose (below). | [.claude/skills/tailor-cv/SKILL.md](.claude/skills/tailor-cv/SKILL.md), [drafter.py](jobbot/drafter.py) |
+| tailor | Gemini follows a written playbook: a **drafter** reorders bullet ids and rewrites title, summary and answers; an independent **reviewer** pass reads it as the hiring manager. Without an agent session, `jobbot draft` does it with the backend you choose (below). | [.agents/skills/tailor-cv/SKILL.md](.agents/skills/tailor-cv/SKILL.md), [drafter.py](jobbot/drafter.py) |
 | verify | The grounding gate (below). | [grounding.py](jobbot/grounding.py) |
 | prefill | Opens the original form in Chrome, uploads the CV, fills every question it has a grounded answer for, declines EEO questions, outlines the Submit button in red and waits. | [autofill.py](jobbot/autofill.py) |
 
@@ -151,7 +151,7 @@ jobbot --demo web           # dashboard on http://127.0.0.1:8766 with the demo d
 
 1. Copy `examples/profile/` to `profile/` (git-ignored) and replace it with your own facts and rules.
 2. `jobbot discover` (the first run downloads the ~240 MB embedding model to `.models/`), then `jobbot list`.
-3. `jobbot pack <id>` and ask Claude Code, in this folder, to tailor the CV for `<id>` (it picks up the skill).
+3. `jobbot pack <id>` and ask Gemini, in this folder, to tailor the CV for `<id>` (it picks up the skill).
 4. `jobbot verify <id>`, then `jobbot apply <id>`: Chrome opens with the form filled in; review and submit.
 5. Optional: `jobbot daily` twice a day ([Windows and cron instructions](docs/scheduling.md)) and `jobbot web`.
 
@@ -181,14 +181,14 @@ committed. Run `pytest` and `ruff check .` for the checks CI runs.
 | CV bullet | Files | Evidence |
 |---|---|---|
 | Pulls postings twice a day from 112 company ATS boards (Greenhouse, Lever, Ashby) and job boards, and ranks them against my profile with local multilingual sentence embeddings (ONNX, cached in SQLite). | [sources.py](jobbot/sources.py) (`greenhouse`, `lever`, `ashby`, `BOARDS`), [examples/profile/companies.yaml](examples/profile/companies.yaml) (the 112 boards), [scripts/run_daily.*](scripts/) + [docs/scheduling.md](docs/scheduling.md) (09:00 and 19:00), [semantic.py](jobbot/semantic.py) (`paraphrase-multilingual-MiniLM-L12-v2` through fastembed/ONNX, `emb` table), [match.py](jobbot/match.py) (`evaluate_many`) | [test_sources.py](tests/test_sources.py) (parsers on recorded Greenhouse, Lever and Ashby responses), [test_semantic.py](tests/test_semantic.py) (model mocked: chunking, cache, CV fit), [test_match.py](tests/test_match.py) |
-| A coding agent (Claude Code) tailors each CV and form answer from a single source-of-truth profile, following a written playbook with a drafter–reviewer pass. | [.claude/skills/tailor-cv/SKILL.md](.claude/skills/tailor-cv/SKILL.md) (drafter → reviewer → gate), [examples/profile/base_cv.yaml](examples/profile/base_cv.yaml), [pipeline.py](jobbot/pipeline.py) (`pack`, `spec_template`, task queue), [cv.py](jobbot/cv.py) (`resolve`), [drafter.py](jobbot/drafter.py) (the same loop without an agent session) | [examples/demo/agent_output/](examples/demo/agent_output/) (a grounded and a hallucinated output), [test_resolve.py](tests/test_resolve.py), [test_drafter.py](tests/test_drafter.py), `jobbot demo` |
+| A coding agent (Gemini) tailors each CV and form answer from a single source-of-truth profile, following a written playbook with a drafter–reviewer pass. | [.agents/skills/tailor-cv/SKILL.md](.agents/skills/tailor-cv/SKILL.md) (drafter → reviewer → gate), [examples/profile/base_cv.yaml](examples/profile/base_cv.yaml), [pipeline.py](jobbot/pipeline.py) (`pack`, `spec_template`, task queue), [cv.py](jobbot/cv.py) (`resolve`), [drafter.py](jobbot/drafter.py) (the same loop without an agent session) | [examples/demo/agent_output/](examples/demo/agent_output/) (a grounded and a hallucinated output), [test_resolve.py](tests/test_resolve.py), [test_drafter.py](tests/test_drafter.py), `jobbot demo` |
 | Verification outside the model: a deterministic checker blocks any claim, number or technology not in the profile; Playwright prefills the form and stops before Submit for human approval. | [grounding.py](jobbot/grounding.py), [autofill.py](jobbot/autofill.py) (no code path clicks Submit), [__main__.py](jobbot/__main__.py) and [web.py](jobbot/web.py) (`apply` refuses to run unless verify passes) | [test_grounding.py](tests/test_grounding.py), [test_demo_and_web.py](tests/test_demo_and_web.py), CI |
 
 ## Repository layout
 
 ```text
 jobbot/                 the package (CLI: python -m jobbot, dashboard: jobbot/web.py + static/index.html)
-.claude/skills/         the tailoring playbook as a Claude Code skill
+.agents/skills/         the tailoring playbook as a Gemini agent skill
 examples/profile/       a fictional candidate: the profile format, the 112 company boards, the search rules
 examples/demo/          recorded postings (each ATS's real API shape) and recorded agent outputs for the demo
 tests/                  pytest, offline; fixtures are trimmed real ATS responses
